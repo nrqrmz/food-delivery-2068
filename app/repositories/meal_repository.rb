@@ -1,48 +1,19 @@
-class MealRepository
-  def initialize(csv_filepath)
-    @csv_filepath = csv_filepath
-    @meals = []
-    @next_id = 1
+require_relative 'base_repository'
 
-    load_csv if File.exist?(@csv_filepath)
-  end
-
-  def all
-    @meals
-  end
-
-  def create(meal)
-    meal.id = @next_id
-    @meals << meal
-    @next_id += 1
-
-    save_csv
-  end
-
-  def find(meal_id)
-    @meals.find { |meal| meal.id == meal_id }
-  end
-
+class MealRepository < BaseRepository
   private
 
-  def save_csv
-    CSV.open(@csv_filepath, 'wb') do |csv|
-      csv << %w[id name price]
-
-      @meals.each do |meal|
-        csv << [meal.id, meal.name, meal.price]
-      end
-    end
+  def build_headers
+    %w[id name price]
   end
 
-  def load_csv
-    CSV.foreach(@csv_filepath, headers: :first_row, header_converters: :symbol) do |row|
-      row[:id] = row[:id].to_i # cast from string to integer
-      row[:price] = row[:price].to_i
+  def build_row(element)
+    [element.id, element.name, element.price]
+  end
 
-      meal = Meal.new(row)
-      @meals << meal
-    end
-    @next_id = @meals.empty? ? 1 : @meals.last.id + 1
+  def build_element(row)
+    row[:price] = row[:price].to_i
+
+    Meal.new(row)
   end
 end
